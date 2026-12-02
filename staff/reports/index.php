@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__ . '/../../includes/app.php';page_start('Reports','Reports',['Receptionist / Clinic Staff']);
+$from=$_GET['from']??date('Y-m-d');$to=$_GET['to']??date('Y-m-d');$s=$conn->prepare("SELECT COUNT(*) total,SUM(status='Completed') completed,SUM(status='Cancelled') cancelled,SUM(status='Waiting') waiting FROM appointments WHERE appointment_date BETWEEN ? AND ?");$s->execute([$from,$to]);$r=$s->fetch();
+?>
+<div class="page-head"><div><h1>Reports</h1><p class="sub">Generate appointment summaries for a selected date range.</p></div></div><div class="form-panel"><form method="get"><div class="form-grid"><div class="field"><label>From Date</label><input type="date" name="from" value="<?= h($from) ?>"></div><div class="field"><label>To Date</label><input type="date" name="to" value="<?= h($to) ?>"></div></div><div class="form-actions"><span></span><button>Generate Report</button></div></form></div><div class="grid" style="margin-top:14px"><?php foreach([['Total Appointments',$r['total']??0],['Completed',$r['completed']??0],['Cancelled',$r['cancelled']??0],['Waiting',$r['waiting']??0]] as $c): ?><div class="card metric-card"><div class="metric-label"><?= h($c[0]) ?></div><div class="metric"><?= (int)$c[1] ?></div></div><?php endforeach; ?></div>
+<?php page_end(); ?>

@@ -1,0 +1,11 @@
+<?php
+require_once __DIR__.'/../../includes/app.php';
+page_start('My Queue','My Queue',['Doctor']);
+$s=$conn->prepare('SELECT id FROM doctors WHERE user_id=?');$s->execute([$_SESSION['user_id']]);$doctor=$s->fetch();
+if($_SERVER['REQUEST_METHOD']==='POST'&&$doctor){verify_csrf();$qid=(int)($_POST['queue_id']??0);$status=$_POST['status']??'';if(in_array($status,['Waiting','In Consultation','Completed'],true)){$s=$conn->prepare('UPDATE appointments a JOIN queues q ON q.appointment_id=a.id SET a.status=? WHERE q.id=? AND a.doctor_id=?');$s->execute([$status,$qid,$doctor['id']]);flash('Queue status updated.');}go('doctor/queue/index.php');}
+$rows=[];
+if($doctor){$s=$conn->prepare("SELECT q.id queue_id,q.queue_number,q.queue_date,p.full_name patient,a.appointment_time,a.status FROM queues q JOIN appointments a ON a.id=q.appointment_id JOIN patients p ON p.id=a.patient_id WHERE a.doctor_id=? ORDER BY q.queue_date DESC,q.queue_number");$s->execute([$doctor['id']]);$rows=$s->fetchAll();}
+?>
+<div class="page-head"><div><h1>My Patient Queue</h1><p class="sub">Update the consultation status of patients assigned to you.</p></div></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>Queue No.</th><th>Patient</th><th>Date</th><th>Time</th><th>Current Status</th><th>Update Status</th></tr></thead><tbody><?php foreach($rows as $r): ?><tr><td>Q<?= (int)$r['queue_number'] ?></td><td><?= h($r['patient']) ?></td><td><?= h($r['queue_date']) ?></td><td><?= h(substr($r['appointment_time'],0,5)) ?></td><td><?= h($r['status']) ?></td><td><form method="post"><?php csrf_field(); ?><input type="hidden" name="queue_id" value="<?= (int)$r['queue_id'] ?>"><select name="status"><option <?= $r['status']==='Waiting'?'selected':'' ?>>Waiting</option><option <?= $r['status']==='In Consultation'?'selected':'' ?>>In Consultation</option><option <?= $r['status']==='Completed'?'selected':'' ?>>Completed</option></select><button>Update</button></form></td></tr><?php endforeach; ?><?php if(!$doctor): ?><tr><td colspan="6">Your login account is not linked to a doctor record.</td></tr><?php elseif(!$rows): ?><tr><td colspan="6">No queue records assigned to you.</td></tr><?php endif; ?></tbody></table></div></div>
+<?php page_end(); ?>
