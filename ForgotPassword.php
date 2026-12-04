@@ -58,7 +58,7 @@ if (logged_in()) {
 
             <p>
                 Please contact your clinic system administrator
-                and provide your username. 
+                 
             </p>
 
             
