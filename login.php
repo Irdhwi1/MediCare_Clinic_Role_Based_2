@@ -191,7 +191,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </button>
  <p align="left" class="auth-foot">
                
-                <a href="Forgot Password.php"> Forgot Password?</a>
+                <a href="ForgotPassword.php"> Forgot Password?</a>
             <p class="auth-foot">
                 New user?
                 <a href="register.php">Sign up</a>
